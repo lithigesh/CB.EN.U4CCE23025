@@ -1,0 +1,110 @@
+{
+    "status": "success",
+    "schedulingCriteria": {
+        "dailyMechanicHourBudget": 8,
+        "algorithm": "0/1 Knapsack Problem"
+    },
+    "schedule": {
+        "2": {
+            "selectedVehicles": [
+                {
+                    "vehicleId": "2f61bac7-9898-4795-80a0-856754f386f6",
+                    "vehicleName": "Vehicle 12",
+                    "duration": 2,
+                    "score": 8,
+                    "operationalImpact": "Impact: 8"
+                },
+                {
+                    "vehicleId": "f3b91401-9321-4f5d-ae6f-3c8720c7af4d",
+                    "vehicleName": "Vehicle 15",
+                    "duration": 2,
+                    "score": 10,
+                    "operationalImpact": "Impact: 10"
+                },
+                {
+                    "vehicleId": "e3f33af1-ab0b-4bea-8cb4-914634584034",
+                    "vehicleName": "Vehicle 21",
+                    "duration": 1,
+                    "score": 6,
+                    "operationalImpact": "Impact: 6"
+                },
+                {
+                    "vehicleId": "25e0db72-5051-4b35-91b9-3027428dd15a",
+                    "vehicleName": "Vehicle 24",
+                    "duration": 2,
+                    "score": 6,
+                    "operationalImpact": "Impact: 6"
+                },
+                {
+                    "vehicleId": "5a8192a6-6fec-4569-9199-90b8432aa5b1",
+                    "vehicleName": "Vehicle 30",
+                    "duration": 1,
+                    "score": 5,
+                    "operationalImpact": "Impact: 5"
+                }
+            ],
+            "totalScore": 35,
+            "totalHours": 8,
+            "remainingBudget": 0,
+            "maxBudget": 8
+        },
+        "3": {
+            "selectedVehicles": [
+                {
+                    "vehicleId": "7524aaf3-5ff5-4d20-b8a9-6b19c7201f3b",
+                    "vehicleName": "Vehicle 6",
+                    "duration": 1,
+                    "score": 3,
+                    "operationalImpact": "Impact: 3"
+                },
+                {
+                    "vehicleId": "d2e20d45-360c-4d74-9b09-2f59bdca63e8",
+                    "vehicleName": "Vehicle 8",
+                    "duration": 3,
+                    "score": 8,
+                    "operationalImpact": "Impact: 8"
+                },
+                {
+                    "vehicleId": "0c92a98e-30af-4e1d-8c34-4c5e659d54e3",
+                    "vehicleName": "Vehicle 20",
+                    "duration": 4,
+                    "score": 10,
+                    "operationalImpact": "Impact: 10"
+                }
+            ],
+            "totalScore": 21,
+            "totalHours": 8,
+            "remainingBudget": 0,
+            "maxBudget": 8
+        },
+        "4": {
+            "selectedVehicles": [
+                {
+                    "vehicleId": "318dc5bc-dbae-483d-8e1e-1da82d9318ae",
+                    "vehicleName": "Vehicle 2",
+                    "duration": 5,
+                    "score": 10,
+                    "operationalImpact": "Impact: 10"
+                },
+                {
+                    "vehicleId": "48686c49-0f78-4f2d-90b9-542797883733",
+                    "vehicleName": "Vehicle 23",
+                    "duration": 3,
+                    "score": 8,
+                    "operationalImpact": "Impact: 8"
+                }
+            ],
+            "totalScore": 18,
+            "totalHours": 8,
+            "remainingBudget": 0,
+            "maxBudget": 8
+        }
+    },
+    "summary": {
+        "totalDepots": 3,
+        "totalVehiclesAvailable": 32,
+        "totalVehiclesSelected": 10,
+        "totalCombinedScore": 74
+    },
+    "timestamp": "2026-05-06T10:25:27.149Z"
+}
