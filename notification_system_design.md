@@ -373,3 +373,25 @@ CREATE INDEX idx_category_created ON notifications(category, created_at DESC);
 - Composite index on (category, created_at) for fast filtering
 - Better than scanning all 5M rows
 - Expected result: ~100-500 students in 7 days
+
+---
+
+# Stage 4: Performance Optimization - Caching Strategy
+
+## Problem
+Every page load triggers a fresh database query for all 50,000 students simultaneously, overwhelming the database and causing slow load times.
+
+## Recommended Solution: Redis Caching
+
+**How it works:**
+1. Store notification list for each student in Redis with 5-minute expiry
+2. On page load, check Redis first (if hit → return in <10ms)
+3. On cache miss, query database and update Redis
+4. Invalidate cache when new notifications arrive
+
+**Benefits:**
+- Reduces database load by 95%
+- Page load time: 3-5 seconds → 100-200ms
+- Queries per page load: 50,000 → 50-100
+
+**Trade-off:** Data is 5 minutes stale (acceptable for notifications)
