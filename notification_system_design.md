@@ -209,3 +209,76 @@ Accept: application/json
 - **Headers:** `Accept: text/event-stream`
 - **Response:** `Content-Type: text/event-stream`
 
+---
+
+# Stage 2: Database Design & Persistence
+
+## Database Choice: PostgreSQL
+**Why PostgreSQL?**
+- Structured schema with strong consistency (ACID compliance)
+- Native UUID support for IDs
+- JSON support for flexible metadata
+- Full-text search for notification content
+- Reliable for transactional operations (marking read)
+- Excellent indexing and query optimization
+
+## Database Schema
+
+### Table: notifications
+```sql
+CREATE TABLE notifications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_id UUID NOT NULL,
+  category VARCHAR(50) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  priority VARCHAR(10) NOT NULL,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  read_at TIMESTAMP NULL,
+  created_by UUID NOT NULL
+);
+
+CREATE INDEX idx_student_id ON notifications(student_id);
+CREATE INDEX idx_created_at ON notifications(created_at DESC);
+CREATE INDEX idx_is_read ON notifications(is_read);
+CREATE INDEX idx_student_created ON notifications(student_id, created_at DESC);
+```
+
+### Table: broadcast_campaigns
+```sql
+CREATE TABLE broadcast_campaigns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category VARCHAR(50) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  priority VARCHAR(10) NOT NULL,
+  departments TEXT[] NOT NULL,
+  recipient_count INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  created_by UUID NOT NULL
+);
+
+CREATE INDEX idx_campaign_created ON broadcast_campaigns(created_at DESC);
+```
+
+## Scaling Problems & Solutions
+
+### Problems at Scale:
+- High read volume (students fetching notifications)
+- Large result sets (pagination overhead)
+- Slow unread count queries
+- Storage grows with time
+
+### Solutions:
+1. **Indexing:** Use composite indexes on (student_id, is_read, created_at)
+2. **Partitioning:** Partition by student_id or date range
+3. **Caching:** Cache unread count in Redis per student
+4. **Archiving:** Move old read notifications to archive table
+5. **Denormalization:** Store unread count separately for fast lookup
+
+## Caching Strategy
+- Cache unread count per student in Redis with 5-min TTL
+- Invalidate on mark-read operations
+- Cache frequently accessed notifications in application layer
+
