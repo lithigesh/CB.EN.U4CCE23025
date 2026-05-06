@@ -282,3 +282,94 @@ CREATE INDEX idx_campaign_created ON broadcast_campaigns(created_at DESC);
 - Invalidate on mark-read operations
 - Cache frequently accessed notifications in application layer
 
+---
+
+# Stage 3: Query Performance & Optimization
+
+## Problem Query Analysis
+```sql
+SELECT * FROM notifications
+WHERE studentID = 1042 AND isRead = false
+ORDER BY createdAt DESC;
+```
+
+### Is it Accurate? 
+**Partially.** It returns unread notifications but:
+- Selects all columns (*) - wasteful, return only needed columns
+- No LIMIT clause - may return thousands of rows
+- For API pagination, needs LIMIT and OFFSET
+
+### Why is it Slow?
+
+**At 5,000,000 notifications with 50,000 students:**
+
+1. **Full Table Scan:** Without indexes, scans all 5M rows
+2. **No Index on WHERE clauses:** studentID and isRead not indexed
+3. **Sorting Cost:** Even if rows are found, sorting may happen in-memory
+4. **Computation:** O(n) where n = 5,000,000
+
+**Estimated time:** 2-5 seconds per query
+
+### Optimization Solution
+
+**Create composite index:**
+```sql
+CREATE INDEX idx_student_unread_created ON notifications(
+  studentID, 
+  isRead, 
+  createdAt DESC
+);
+```
+
+**Optimized query:**
+```sql
+SELECT id, category, title, message, priority, isRead, createdAt
+FROM notifications
+WHERE studentID = 1042 AND isRead = false
+ORDER BY createdAt DESC
+LIMIT 20 OFFSET 0;
+```
+
+**Computation Cost:**
+- **Without index:** O(n) = 5,000,000 rows scanned
+- **With index:** O(log n + k) = ~23 index lookups + k result rows returned
+- **Performance gain:** 100-1000x faster (~50ms vs 2-5 seconds)
+
+## Indexing Strategy Debate
+
+### Is adding an index on every column effective?
+
+**NO. Here's why:**
+
+- **Write Performance** - Every INSERT/UPDATE/DELETE must update all indexes (slower)
+- **Storage** - Each index takes 10-20% extra disk space; 10 indexes = 100-200% overhead
+- **Maintenance** - Index fragmentation requires periodic rebuilds
+- **Memory** - Index cache must fit in RAM; too many = memory thrashing
+- **Query Planner** - More indexes = slower optimization decisions
+
+**Best Practice:**
+- Index only columns used in WHERE, JOIN, ORDER BY, GROUP BY
+- Use composite indexes for multi-column filters
+- Remove unused indexes regularly
+- For this schema, 2-3 indexes are optimal
+
+## Query: Find all students with placement notifications (last 7 days)
+
+```sql
+SELECT DISTINCT student_id
+FROM notifications
+WHERE category = 'PLACEMENT'
+  AND created_at >= NOW() - INTERVAL '7 days'
+ORDER BY created_at DESC;
+```
+
+**With index:**
+```sql
+CREATE INDEX idx_category_created ON notifications(category, created_at DESC);
+```
+
+**Optimization notes:**
+- Uses DISTINCT to avoid duplicate student IDs
+- Composite index on (category, created_at) for fast filtering
+- Better than scanning all 5M rows
+- Expected result: ~100-500 students in 7 days
